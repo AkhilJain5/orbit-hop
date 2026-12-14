@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit Hop</title>
+<meta name="claude:search" content="Orbit Hop is a one-button arcade game for the browser. You circle cartoon planets with faces and tap to slingshot to the next one, travelling through four sectors with asteroids, black holes, wormholes, crumbling and icy planets. Coins buy upgrades and comet skins in a hangar, and there are achievements and a daily challenge. It looks like a glowing night-sky poster, similar to endless jumper and orbit slingshot games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1>Orbit Hop</h1>
+    <p>Tap to let go. Slingshot from planet to planet through four sectors of space.</p>
+  </header>
+
+  <section class="stage" id="stage" aria-label="Game">
+    <canvas id="c"></canvas>
+
+    <div class="hud hidden" id="hud">
+      <div>
+        <div class="score" id="score">0</div>
+        <div class="powers" id="powers"></div>
+      </div>
+      <div class="hud-r">
+        <button class="icon" id="btnPause" aria-label="Pause"><span></span><span></span></button>
+        <small id="best">Best 0</small>
+        <div class="combo" id="combo"></div>
+      </div>
+    </div>
+
+    <div class="zone-banner" id="zoneBanner" aria-live="polite"><small id="zoneNum">Sector 1</small><strong id="zoneName">Home Drift</strong></div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <div class="screen" data-screen="menu">
+      <div class="card">
+        <h2 class="logo">Orbit Hop</h2>
+        <div class="stats">
+          <div><small>Best</small><b id="menuBest">0</b></div>
+          <div><small>Coins</small><b><span class="coin"></span><span id="menuCoins">0</span></b></div>
+          <div><small>Achievements</small><b id="achCount">0/0</b></div>
+        </div>
+        <button class="primary" id="btnPlay" data-autofocus>Play</button>
+        <button class="ghost wide" id="btnDaily">Daily challenge<small id="dailyInfo"></small></button>
+        <div class="row">
+          <button class="ghost" id="btnHangar">Hangar</button>
+          <button class="ghost" id="btnAch">Achievements</button>
+        </div>
+        <button class="link" id="btnSound" aria-pressed="true">Sound on</button>
+      </div>
+    </div>
+
+    <div class="screen" data-screen="pause">
+      <div class="card">
+        <h2>Paused</h2>
+        <button class="primary" id="btnResume" data-autofocus>Resume</button>
+        <div class="row">
+          <button class="ghost" id="btnRestart">Restart</button>
+          <button class="ghost" id="btnQuit">Quit to menu</button>
+        </div>
+        <p class="muted">Press P or Esc to pause and resume.</p>
+      </div>
+    </div>
+
+    <div class="screen" data-screen="over">
+      <div class="card">
+        <p class="reason" id="oReason">Lost in space</p>
+        <div class="final"><span id="oScore">0</span><em id="oBadge" hidden>New best</em></div>
+        <p class="muted" id="oBest">Best 0</p>
+        <div class="stats">
+          <div><small>Planets</small><b id="oPlanets">0</b></div>
+          <div><small>Top combo</small><b id="oCombo">x1</b></div>
+          <div><small>Coins</small><b id="oCoins">+0</b></div>
+        </div>
+        <p class="muted">Reached <b id="oZone">Home Drift</b></p>
+        <button class="primary" id="btnAgain" data-autofocus>Fly again</button>
+        <div class="row">
+          <button class="ghost" id="btnCopy">Copy score</button>
+          <button class="ghost" id="btnOverHangar">Hangar</button>
+          <button class="ghost" id="btnOverMenu">Menu</button>
+        </div>
+        <p class="muted" id="copyMsg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="screen" data-screen="hangar">
+      <div class="card tall">
+        <div class="head"><button class="back" data-back aria-label="Back">Back</button><h2>Hangar</h2><b class="wallet"><span class="coin"></span><span id="hCoins">0</span></b></div>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="upgrades" aria-selected="true" data-autofocus>Upgrades</button>
+          <button role="tab" data-tab="skins" aria-selected="false">Comet skins</button>
+        </div>
+        <div id="hList" class="ups"></div>
+        <p class="muted">Upgrades work in classic runs. The daily challenge is the same for everyone, so upgrades are off there.</p>
+      </div>
+    </div>
+
+    <div class="screen" data-screen="ach">
+      <div class="card tall">
+        <div class="head"><button class="back" data-back aria-label="Back" data-autofocus>Back</button><h2>Achievements</h2><span></span></div>
+        <p class="muted" id="achTotal"></p>
+        <ul class="ach" id="achList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide">
+    <h2>Field guide</h2>
+    <div class="sectors">
+      <div style="--a:#0d3440;--b:#ffd166"><small>Sector 1</small><b>Home Drift</b><span>Calm orbits and your first wormholes.</span></div>
+      <div style="--a:#3d1a12;--b:#ff9a3c"><small>Sector 2</small><b>Ember Rift</b><span>Asteroid lanes and crumbling planets.</span></div>
+      <div style="--a:#15405a;--b:#9ff0ff"><small>Sector 3</small><b>Frost Belt</b><span>Icy planets that spin faster and faster.</span></div>
+      <div style="--a:#0e2a24;--b:#7ee0c3"><small>Sector 4</small><b>The Deep</b><span>Black holes. After this, the loop restarts, harder.</span></div>
+    </div>
+    <div class="cards">
+      <div><i class="mini fragile"></i><b>Crumbling planet</b><p>Breaks 2.4 seconds after you land and throws you off. Hop fast.</p></div>
+      <div><i class="mini ice"></i><b>Ice planet</b><p>Your orbit speeds up the longer you stay.</p></div>
+      <div><i class="mini bouncy"></i><b>Jelly planet</b><p>Launches you 20% faster.</p></div>
+      <div><i class="mini giant"></i><b>Giant planet</b><p>Slow, wide orbit that gives you time to aim.</p></div>
+      <div><i class="mini bh"></i><b>Black hole</b><p>Pulls you in while you fly. Touch the centre and you're gone.</p></div>
+      <div><i class="mini worm"></i><b>Wormhole</b><p>Fly in to skip ahead three planets and earn 3 bonus points.</p></div>
+      <div><i class="mini rock"></i><b>Asteroids</b><p>Drift across your path. Time your launch between them.</p></div>
+      <div><i class="mini moon"></i><b>Moons</b><p>Circle some planets. Don't touch them.</p></div>
+    </div>
+    <div class="cards">
+      <div><i class="pw" style="--c:#7ee0c3">S</i><b>Shield</b><p>Saves you from one crash or missed jump. You can hold two.</p></div>
+      <div><i class="pw" style="--c:#ff9ec7">M</i><b>Magnet</b><p>Pulls in stardust and makes planets easier to catch.</p></div>
+      <div><i class="pw" style="--c:#8fb8ff">T</i><b>Slow-mo</b><p>Slows your orbit so you can line up the shot.</p></div>
+      <div><i class="pw" style="--c:#ffd166">x2</i><b>Double points</b><p>Everything you score counts twice.</p></div>
+    </div>
+    <p class="keys">Controls: tap, click, Space or Up arrow to launch. P or Esc to pause. Hopping before one full lap builds a combo up to x5.</p>
+  </section>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
